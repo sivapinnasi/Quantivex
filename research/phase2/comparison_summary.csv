@@ -1,0 +1,9 @@
+architecture,configuration,feasible,packed_mb,reduction_pct,cosine_similarity,prediction_agreement,latency_ms_median
+EfficientNet-B0,Uniform FP16,True,10.466,48.84,1.0,1.0,82.47
+EfficientNet-B0,Uniform INT8,True,5.472,73.25,0.9976,0.5,133.69
+EfficientNet-B0,Uniform INT4,True,2.974,85.46,0.0842,0.0,136.24
+EfficientNet-B0,Mixed Greedy (25%),True,5.115,75.0,0.8374,0.25,135.71
+TinyTransformer,Uniform FP16,True,0.253,43.58,1.0,1.0,1.35
+TinyTransformer,Uniform INT8,True,0.155,65.35,1.0,0.96,1.29
+TinyTransformer,Uniform INT4,True,0.107,76.24,0.9917,0.74,1.26
+TinyTransformer,Mixed Greedy (25%),True,0.155,65.35,1.0,0.96,1.29

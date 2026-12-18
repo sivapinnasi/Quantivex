@@ -1,0 +1,187 @@
+{
+  "labelled_dataset_status": "unavailable_in_offline_sandbox (output similarity & agreement measured on fixed synthetic inputs; not labelled accuracy)",
+  "architectures": {
+    "EfficientNet-B0": [
+      {
+        "architecture": "EfficientNet-B0",
+        "configuration": "Uniform FP16",
+        "feasible": true,
+        "packed_mb": 10.466,
+        "reduction_pct": 48.84,
+        "cosine_similarity": 1.0,
+        "prediction_agreement": 1.0,
+        "output_mse": 7.188123731793894e-07,
+        "output_mae": 0.0006590202101506293,
+        "latency_ms_median": 82.47
+      },
+      {
+        "architecture": "EfficientNet-B0",
+        "configuration": "Uniform INT8",
+        "feasible": true,
+        "packed_mb": 5.472,
+        "reduction_pct": 73.25,
+        "cosine_similarity": 0.9976,
+        "prediction_agreement": 0.5,
+        "output_mse": 0.0008181537850759923,
+        "output_mae": 0.022823458537459373,
+        "latency_ms_median": 133.69
+      },
+      {
+        "architecture": "EfficientNet-B0",
+        "configuration": "Uniform INT4",
+        "feasible": true,
+        "packed_mb": 2.974,
+        "reduction_pct": 85.46,
+        "cosine_similarity": 0.0842,
+        "prediction_agreement": 0.0,
+        "output_mse": 1.3021141290664673,
+        "output_mae": 0.8820450901985168,
+        "latency_ms_median": 136.24
+      },
+      {
+        "architecture": "EfficientNet-B0",
+        "configuration": "Mixed Greedy (25%)",
+        "feasible": true,
+        "packed_mb": 5.115,
+        "reduction_pct": 75.0,
+        "cosine_similarity": 0.8374,
+        "prediction_agreement": 0.25,
+        "output_mse": 0.05914228782057762,
+        "output_mae": 0.19902953505516052,
+        "latency_ms_median": 135.71
+      }
+    ],
+    "TinyTransformer": [
+      {
+        "architecture": "TinyTransformer",
+        "configuration": "Uniform FP16",
+        "feasible": true,
+        "packed_mb": 0.253,
+        "reduction_pct": 43.58,
+        "cosine_similarity": 1.0,
+        "prediction_agreement": 1.0,
+        "output_mse": 2.6412088516281074e-08,
+        "output_mae": 0.00012964033521711826,
+        "latency_ms_median": 1.35
+      },
+      {
+        "architecture": "TinyTransformer",
+        "configuration": "Uniform INT8",
+        "feasible": true,
+        "packed_mb": 0.155,
+        "reduction_pct": 65.35,
+        "cosine_similarity": 1.0,
+        "prediction_agreement": 0.96,
+        "output_mse": 1.715369216981344e-05,
+        "output_mae": 0.0032920825760811567,
+        "latency_ms_median": 1.29
+      },
+      {
+        "architecture": "TinyTransformer",
+        "configuration": "Uniform INT4",
+        "feasible": true,
+        "packed_mb": 0.107,
+        "reduction_pct": 76.24,
+        "cosine_similarity": 0.9917,
+        "prediction_agreement": 0.74,
+        "output_mse": 0.005663993768393993,
+        "output_mae": 0.059706199914216995,
+        "latency_ms_median": 1.26
+      },
+      {
+        "architecture": "TinyTransformer",
+        "configuration": "Mixed Greedy (25%)",
+        "feasible": true,
+        "packed_mb": 0.155,
+        "reduction_pct": 65.35,
+        "cosine_similarity": 1.0,
+        "prediction_agreement": 0.96,
+        "output_mse": 1.715369216981344e-05,
+        "output_mae": 0.0032920825760811567,
+        "latency_ms_median": 1.29
+      }
+    ]
+  },
+  "sa_10_seeds_resnet18": [
+    {
+      "seed": 0,
+      "feasible": true,
+      "packed_mb": 9.61,
+      "cosine_similarity": 0.9796,
+      "prediction_agreement": 0.75,
+      "solve_time_s": 6.857
+    },
+    {
+      "seed": 1,
+      "feasible": false,
+      "packed_mb": 11.47,
+      "cosine_similarity": 0.9076,
+      "prediction_agreement": 0.25,
+      "solve_time_s": 7.007
+    },
+    {
+      "seed": 2,
+      "feasible": false,
+      "packed_mb": 11.79,
+      "cosine_similarity": 0.9937,
+      "prediction_agreement": 1.0,
+      "solve_time_s": 6.843
+    },
+    {
+      "seed": 3,
+      "feasible": false,
+      "packed_mb": 18.35,
+      "cosine_similarity": 0.998,
+      "prediction_agreement": 1.0,
+      "solve_time_s": 7.045
+    },
+    {
+      "seed": 4,
+      "feasible": true,
+      "packed_mb": 10.38,
+      "cosine_similarity": 0.9365,
+      "prediction_agreement": 0.0,
+      "solve_time_s": 4.736
+    },
+    {
+      "seed": 5,
+      "feasible": false,
+      "packed_mb": 12.7,
+      "cosine_similarity": 0.9837,
+      "prediction_agreement": 0.25,
+      "solve_time_s": 3.022
+    },
+    {
+      "seed": 6,
+      "feasible": false,
+      "packed_mb": 14.39,
+      "cosine_similarity": 0.9844,
+      "prediction_agreement": 1.0,
+      "solve_time_s": 2.077
+    },
+    {
+      "seed": 7,
+      "feasible": false,
+      "packed_mb": 11.76,
+      "cosine_similarity": 0.9747,
+      "prediction_agreement": 1.0,
+      "solve_time_s": 2.009
+    },
+    {
+      "seed": 8,
+      "feasible": false,
+      "packed_mb": 14.46,
+      "cosine_similarity": 0.9862,
+      "prediction_agreement": 0.75,
+      "solve_time_s": 2.414
+    },
+    {
+      "seed": 9,
+      "feasible": false,
+      "packed_mb": 12.07,
+      "cosine_similarity": 0.9994,
+      "prediction_agreement": 1.0,
+      "solve_time_s": 2.715
+    }
+  ]
+}

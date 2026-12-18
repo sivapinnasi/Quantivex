@@ -1,0 +1,167 @@
+{
+  "architectures": {
+    "ResNet-18": [
+      {
+        "tag": "ResNet-18_Uniform_FP16",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 22.39,
+        "reduction_pct": 49.87,
+        "cosine_similarity": 1.0,
+        "prediction_agreement": 1.0,
+        "latency_ms_median": 348.34,
+        "name": "Uniform FP16"
+      },
+      {
+        "tag": "ResNet-18_Uniform_INT8",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 11.25,
+        "reduction_pct": 74.8,
+        "cosine_similarity": 0.9989,
+        "prediction_agreement": 1.0,
+        "latency_ms_median": 350.09,
+        "name": "Uniform INT8"
+      },
+      {
+        "tag": "ResNet-18_Uniform_INT4",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 5.69,
+        "reduction_pct": 87.27,
+        "cosine_similarity": 0.3876,
+        "prediction_agreement": 0.0,
+        "latency_ms_median": 309.91,
+        "name": "Uniform INT4"
+      },
+      {
+        "tag": "ResNet-18_Mixed_Greedy_(25%)",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 10.94,
+        "reduction_pct": 75.52,
+        "cosine_similarity": 0.9978,
+        "prediction_agreement": 1.0,
+        "latency_ms_median": 288.98,
+        "name": "Mixed Greedy (25%)"
+      },
+      {
+        "name": "Mixed SA (5 seeds, 25%)",
+        "packed_mb_mean": 13.15,
+        "cosine_similarity_mean": 0.9791,
+        "cosine_similarity_std": 0.0213,
+        "cosine_similarity_best": 0.9979
+      }
+    ],
+    "MobileNetV2": [
+      {
+        "tag": "MobileNetV2_Uniform_FP16",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 6.98,
+        "reduction_pct": 48.65,
+        "cosine_similarity": 1.0,
+        "prediction_agreement": 1.0,
+        "latency_ms_median": 336.22,
+        "name": "Uniform FP16"
+      },
+      {
+        "tag": "MobileNetV2_Uniform_INT8",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 3.68,
+        "reduction_pct": 72.98,
+        "cosine_similarity": 0.9965,
+        "prediction_agreement": 1.0,
+        "latency_ms_median": 279.58,
+        "name": "Uniform INT8"
+      },
+      {
+        "tag": "MobileNetV2_Uniform_INT4",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 2.02,
+        "reduction_pct": 85.15,
+        "cosine_similarity": 0.0336,
+        "prediction_agreement": 0.0,
+        "latency_ms_median": 210.33,
+        "name": "Uniform INT4"
+      },
+      {
+        "tag": "MobileNetV2_Mixed_Greedy_(25%)",
+        "optimizer": "greedy",
+        "feasible": true,
+        "packed_mb": 3.38,
+        "reduction_pct": 75.14,
+        "cosine_similarity": 0.9905,
+        "prediction_agreement": 1.0,
+        "latency_ms_median": 338.64,
+        "name": "Mixed Greedy (25%)"
+      },
+      {
+        "name": "Mixed SA (5 seeds, 25%)",
+        "packed_mb_mean": 3.83,
+        "cosine_similarity_mean": 0.6127,
+        "cosine_similarity_std": 0.2184,
+        "cosine_similarity_best": 0.9125
+      }
+    ]
+  },
+  "budget_sweep_resnet18": [
+    {
+      "tag": "R18_budget_20",
+      "optimizer": "greedy",
+      "feasible": true,
+      "packed_mb": 8.14,
+      "reduction_pct": 81.78,
+      "cosine_similarity": 0.9913,
+      "prediction_agreement": 1.0,
+      "latency_ms_median": 255.68,
+      "budget_pct": 20
+    },
+    {
+      "tag": "R18_budget_25",
+      "optimizer": "greedy",
+      "feasible": true,
+      "packed_mb": 10.94,
+      "reduction_pct": 75.52,
+      "cosine_similarity": 0.9978,
+      "prediction_agreement": 1.0,
+      "latency_ms_median": 276.29,
+      "budget_pct": 25
+    },
+    {
+      "tag": "R18_budget_30",
+      "optimizer": "greedy",
+      "feasible": true,
+      "packed_mb": 13.39,
+      "reduction_pct": 70.02,
+      "cosine_similarity": 0.9999,
+      "prediction_agreement": 1.0,
+      "latency_ms_median": 363.69,
+      "budget_pct": 30
+    },
+    {
+      "tag": "R18_budget_40",
+      "optimizer": "greedy",
+      "feasible": true,
+      "packed_mb": 17.89,
+      "reduction_pct": 59.94,
+      "cosine_similarity": 1.0,
+      "prediction_agreement": 1.0,
+      "latency_ms_median": 411.39,
+      "budget_pct": 40
+    },
+    {
+      "tag": "R18_budget_50",
+      "optimizer": "greedy",
+      "feasible": true,
+      "packed_mb": 22.39,
+      "reduction_pct": 49.87,
+      "cosine_similarity": 1.0,
+      "prediction_agreement": 1.0,
+      "latency_ms_median": 344.56,
+      "budget_pct": 50
+    }
+  ]
+}
