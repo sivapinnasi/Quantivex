@@ -117,6 +117,17 @@ result.export("quantivex-output")
 - **How-To Python Examples:** [how to use/](how%20to%20use/01_basic_inspect_and_quantize.py)
 - **Generalization & Pareto Report:** [research/GENERALIZATION_REPORT.md](research/GENERALIZATION_REPORT.md)
 - **Phase 2 Validation Report:** [research/PHASE2_VALIDATION_REPORT.md](research/PHASE2_VALIDATION_REPORT.md)
+- **Full Literature Review:** [docs/literature-review.md](docs/literature-review.md)
+
+### Optional Ecosystem Adapters
+Quantivex provides built-in adapter hooks in `quantivex.quantization.adapters` for optional third-party backends (`torchao`, `bitsandbytes`, `autogptq`, `autoawq`, `onnxruntime`). These can be paired with either classical solvers or **Ojanvu Planck 2** (`optimizer="planck2"`).
+
+### Research Foundations
+- **Jacob et al. (2018):** *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference* (CVPR)
+- **Dong et al. (2019, 2020):** *HAWQ* & *HAWQ-V2: Hessian Aware trace-Weighted Quantization* (NeurIPS)
+- **Frantar et al. (2022):** *GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*
+- **Xiao et al. (2023):** *SmoothQuant* & **Lin et al. (2023):** *AWQ: Activation-aware Weight Quantization*
+- **Lai et al. (2025):** *Mixed-Precision Neural Network Quantization with Quantum-Inspired Annealers* (ISOCC)
 
 ---
 
