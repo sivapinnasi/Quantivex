@@ -20,6 +20,7 @@ from quantivex.backends.classical import (
     solve_simulated_annealing,
 )
 from quantivex.backends.planck2 import solve_planck2
+from quantivex.backends.qubiton_backend import solve_qubiton
 from quantivex.config import OptimizationConfig
 from quantivex.evaluation.metrics import EvaluationReport, evaluate_models
 from quantivex.exceptions import UnsupportedModelError
@@ -180,7 +181,7 @@ class Quantivex:
                 options_by_layer, memory_budget_bytes=cfg.memory_budget_bytes
             )
             is_feasible = True
-        elif cfg.optimizer in ("simulated_annealing", "exact", "planck2"):
+        elif cfg.optimizer in ("simulated_annealing", "exact", "planck2", "qubiton"):
             problem = build_mixed_precision_qubo(
                 options_by_layer, memory_budget_bytes=cfg.memory_budget_bytes
             )
@@ -188,6 +189,8 @@ class Quantivex:
                 best_x, _ = solve_exact(problem)
             elif cfg.optimizer == "planck2":
                 best_x, _ = solve_planck2(problem, api_key=cfg.api_key)
+            elif cfg.optimizer == "qubiton":
+                best_x, _ = solve_qubiton(problem, api_key=cfg.api_key)
             else:
                 best_x, _ = solve_simulated_annealing(problem, seed=cfg.seed)
             policy, is_feasible, total_bytes = decode_bitstring(best_x, problem)
