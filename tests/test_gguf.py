@@ -50,3 +50,6 @@ def test_gguf_inspect_sdk_and_cli(tmp_path) -> None:
     out_dir = res.export(tmp_path / "gguf-out")
     assert (out_dir / "precision-policy.json").exists()
     assert (out_dir / "report.html").exists()
+    assert (out_dir / "quantized_model.gguf").exists()
+    reloaded = Quantivex.from_pretrained(out_dir / "quantized_model.gguf").inspect()
+    assert len(reloaded.layers) == 2

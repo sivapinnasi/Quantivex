@@ -13,6 +13,7 @@ import torch.nn as nn
 
 from quantivex.analysis.sensitivity import PrecisionOption
 from quantivex.evaluation.metrics import EvaluationReport
+from quantivex.models.gguf_adapter import export_gguf_file
 from quantivex.quantization.packing import pack_state_dict
 
 
@@ -32,12 +33,13 @@ def export_run_artifacts(
     total_bytes: int,
     is_feasible: bool,
     eval_report: Optional[EvaluationReport] = None,
+    source_gguf_path: Optional[Path] = None,
 ) -> Path:
-    """Export model weights (if PyTorch), JSON manifests, and an HTML summary report."""
+    """Export model weights (PyTorch or GGUF), JSON manifests, and an HTML summary report."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    # 1. Save quantized state_dict & real packed INT8/INT4 weights (PyTorch)
+    # 1. Save quantized state_dict & real packed INT8/INT4 weights (PyTorch) or GGUF
     if quantized_model is not None:
         weights_path = out / "quantized_model.pt"
         torch.save(quantized_model.state_dict(), weights_path)
@@ -45,8 +47,11 @@ def export_run_artifacts(
         packed_path = out / "packed_model.pt"
         torch.save(pack_state_dict(quantized_model.state_dict(), layer_bits), packed_path)
         artifact_hash = _sha256_file(weights_path)
+    elif source_gguf_path is not None:
+        gguf_out = export_gguf_file(source_gguf_path, out / "quantized_model.gguf", policy)
+        artifact_hash = _sha256_file(gguf_out)
     else:
-        artifact_hash = "gguf-policy-only"
+        artifact_hash = "policy-only"
 
     # 2. Save precision-policy.json
     policy_data = {

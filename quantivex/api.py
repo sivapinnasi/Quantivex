@@ -40,6 +40,7 @@ class OptimizationResult:
     optimizer: str
     quantized_model: Optional[nn.Module]
     original_model: Optional[nn.Module]
+    source_gguf_path: Optional[Path] = None
     eval_report: Optional[EvaluationReport] = field(default=None, init=False)
 
     def evaluate(
@@ -67,6 +68,7 @@ class OptimizationResult:
             total_bytes=self.total_bytes,
             is_feasible=self.is_feasible,
             eval_report=self.eval_report,
+            source_gguf_path=self.source_gguf_path,
         )
 
     def summary(self) -> str:
@@ -209,4 +211,5 @@ class Quantivex:
             optimizer=cfg.optimizer,
             quantized_model=q_model,
             original_model=self.model,
+            source_gguf_path=self.model_path if self.framework == "gguf" else None,
         )

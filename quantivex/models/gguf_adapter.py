@@ -117,3 +117,60 @@ def inspect_gguf_file(path: str | Path) -> ModelProfile:
         total_params=total_params,
         total_fp32_bytes=total_fp32_bytes,
     )
+
+
+_PRECISION_TO_GGML: Dict[str, int] = {
+    "fp32": 0,   # F32
+    "fp16": 1,   # F16
+    "int8": 8,   # Q8_0
+    "int4": 2,   # Q4_0
+}
+
+
+def export_gguf_file(
+    src_path: str | Path,
+    dst_path: str | Path,
+    policy: Dict[str, object],
+) -> Path:
+    """Write a new GGUF v3 file with tensor types updated per Quantivex policy."""
+    src = Path(src_path)
+    dst = Path(dst_path)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(src, "rb") as f:
+        raw = f.read()
+
+    # Parse header + metadata KVs to locate tensor table
+    import io
+    buf = io.BytesIO(raw)
+    magic = buf.read(4)
+    if magic != GGUF_MAGIC:
+        raise UnsupportedModelError(f"Invalid GGUF file: {src}")
+    version, tensor_count, kv_count = struct.unpack("<IQQ", buf.read(20))
+    for _ in range(kv_count):
+        _read_string(buf)
+        vtype = struct.unpack("<I", buf.read(4))[0]
+        _skip_value(buf, vtype)
+
+    kv_end = buf.tell()
+    out = bytearray(raw[:kv_end])
+
+    for _ in range(tensor_count):
+        name = _read_string(buf)
+        n_dims = struct.unpack("<I", buf.read(4))[0]
+        dims_bytes = buf.read(8 * n_dims)
+        ggml_type, offset = struct.unpack("<IQ", buf.read(12))
+
+        if name in policy:
+            prec_name = getattr(policy[name], "name", str(policy[name]))
+            ggml_type = _PRECISION_TO_GGML.get(prec_name, ggml_type)
+
+        name_bytes = name.encode("utf-8")
+        out.extend(struct.pack("<Q", len(name_bytes)) + name_bytes)
+        out.extend(struct.pack("<I", n_dims) + dims_bytes)
+        out.extend(struct.pack("<IQ", ggml_type, offset))
+
+    # Append remaining tensor data payload
+    out.extend(raw[buf.tell():])
+    dst.write_bytes(bytes(out))
+    return dst
