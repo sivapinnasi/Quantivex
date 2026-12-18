@@ -90,20 +90,21 @@ result.export("quantivex-output")
 
 ## Benchmarks
 
-### 1. Quantivex vs. PyTorch Built-In Dynamic INT8 (`benchmarks/compare_with_pytorch.py`)
+### 1. Quantivex vs. PyTorch &amp; ONNX Runtime (`benchmarks/compare_with_pytorch.py`, `benchmarks/compare_with_onnxruntime.py`)
 
 | Method | Disk Size | Reduction vs. FP32 | Cosine Similarity |
 | --- | --- | --- | --- |
 | `FP32 Baseline` | `1039.6 KB` | `0.0%` | `1.0000` |
 | `PyTorch Dynamic INT8` | `266.5 KB` | `74.4%` | `0.9996` |
+| `ONNX Runtime Dynamic INT8` | `264.7 KB` | `74.5%` | `0.9999` |
 | **`Quantivex Mixed (25% budget)`** | **`203.1 KB`** | **`80.5%`** | **`0.9956`** |
 
 ```mermaid
 xychart-beta
     title "Disk Size Comparison (KB) - Lower is Better"
-    x-axis ["FP32 Baseline", "PyTorch Dynamic INT8", "Quantivex Mixed (25%)"]
+    x-axis ["FP32 Baseline", "PyTorch INT8", "ONNX Runtime INT8", "Quantivex Mixed"]
     y-axis "Size (KB)" 0 --> 1100
-    bar [1039.6, 266.5, 203.1]
+    bar [1039.6, 266.5, 264.7, 203.1]
 ```
 
 ### 2. Multi-Architecture Validation (ResNet-18 & MobileNetV2)
