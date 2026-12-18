@@ -4,51 +4,61 @@
 
 **Precision-Aware Neural Network Optimization**
 
-*Intelligent mixed-precision neural network optimization combining layer-wise sensitivity analysis, quality-constrained bit allocation, and classical or quantum-assisted optimization.*
+*Quantivex is a Python SDK for intelligent mixed-precision neural network optimization, combining layer-wise sensitivity analysis, quality-constrained bit allocation, and classical or quantum-assisted optimization.*
+
+[Installation](#installation) · [Quickstart](#quickstart) · [Benchmarks](#benchmarks) · [API Guide](#api-guide) · [Docs](docs/index.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://img.shields.io/badge/CI-11%20tests%20passing-brightgreen.svg)](.github/workflows/ci.yml)
 
-**Independent Research Project** · Researcher: **Pinnasi Siva Kumar**
-
 </div>
 
 ---
 
-## What Quantivex Does
+## Overview
 
-<table>
-  <thead>
-    <tr>
-      <th>Stage</th>
-      <th>What Happens</th>
-      <th>Supported Formats / Solvers</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>1. Inspect</strong></td>
-      <td>Profiles layers, shapes, parameter counts, and FP32 memory footprint.</td>
-      <td>PyTorch (<code>.pt</code>, <code>.pth</code>, <code>nn.Module</code>), GGUF (<code>.gguf</code>), ONNX (<code>.onnx</code>)</td>
-    </tr>
-    <tr>
-      <td><strong>2. Sensitivity</strong></td>
-      <td>Measures activation-aware layer-output reconstruction error (or weight L2 fallback).</td>
-      <td><code>fp16</code>, <code>int8</code>, <code>int4</code> (per-output-channel)</td>
-    </tr>
-    <tr>
-      <td><strong>3. Optimize</strong></td>
-      <td>Solves constrained bit allocation under your memory budget.</td>
-      <td><code>greedy</code>, <code>simulated_annealing</code>, <code>exact</code>, <code>planck2</code> (optional)</td>
-    </tr>
-    <tr>
-      <td><strong>4. Evaluate &amp; Export</strong></td>
-      <td>Measures MSE, MAE, cosine similarity, agreement, latency, and packs weights.</td>
-      <td><code>quantized_model.pt</code>, <code>packed_model.pt</code>, JSON, <code>report.html</code></td>
-    </tr>
-  </tbody>
-</table>
+| Capability | Details |
+| --- | --- |
+| **Model Inspection** | PyTorch (`.pt`, `.pth`, `nn.Module`), GGUF (`.gguf`), and ONNX (`.onnx`) |
+| **Sensitivity Analysis** | Activation-aware layer-output reconstruction error (with weight L2 fallback) |
+| **Precision & Packing** | `FP16`, `INT8`, and per-output-channel `INT4` with compact `packed_model.pt` export |
+| **Classical Solvers** | `greedy`, `simulated_annealing`, and `exact` enumeration (local CPU) |
+| **Optional Quantum Backend** | Ojanvu Planck 2 QUBO solver via `OjanvuClient.solve_qubo(...)` |
+
+---
+
+## Installation
+
+```bash
+pip install quantivex
+```
+
+For local development from source:
+
+```bash
+git clone https://github.com/sivapinnasi/Quantivex.git
+cd Quantivex
+pip install -e ".[dev]"
+```
+
+---
+
+## Authentication (Optional Planck 2 Backend)
+
+Obtain an API key from [cloud.ojanvu.com](https://cloud.ojanvu.com/) and set it in your environment:
+
+```bash
+# Linux / macOS
+export OJANVU_API_KEY="oj_live_your_key_here"
+```
+
+```powershell
+# Windows (PowerShell)
+$env:OJANVU_API_KEY="oj_live_your_key_here"
+```
+
+Or pass it directly in Python via `OptimizationConfig(optimizer="planck2", api_key="oj_live_your_key_here")`.
 
 ---
 
@@ -58,11 +68,9 @@
 import torch
 from quantivex import OptimizationConfig, Quantivex
 
-# 1. Load a PyTorch model from disk (or pass an nn.Module via Quantivex.from_model)
 qx = Quantivex.from_pretrained("path/to/model.pt")
 profile = qx.inspect()
 
-# 2. Optimize mixed-precision policy & quantize (25% of FP32 size)
 result = qx.optimize(
     config=OptimizationConfig(
         allowed_precisions=["fp16", "int8", "int4"],
@@ -73,122 +81,57 @@ result = qx.optimize(
     calibration_data=torch.randn(8, 3, 224, 224),
 )
 
-# 3. Evaluate & export artifacts
-result.evaluate(torch.randn(8, 3, 224, 224))
+ev = result.evaluate(torch.randn(8, 3, 224, 224))
+print(f"Cosine Similarity: {ev.cosine_similarity:.4f}")
 result.export("quantivex-output")
 ```
 
-<details>
-<summary><strong>Click to expand: CLI &amp; Optional OJANVU Planck 2 Usage</strong></summary>
+---
+
+## Benchmarks
+
+### 1. Quantivex vs. PyTorch Built-In Dynamic INT8 (`benchmarks/compare_with_pytorch.py`)
+
+| Method | Disk Size | Reduction vs. FP32 | Cosine Similarity |
+| --- | --- | --- | --- |
+| `FP32 Baseline` | `1039.6 KB` | `0.0%` | `1.0000` |
+| `PyTorch Dynamic INT8` | `266.5 KB` | `74.4%` | `0.9996` |
+| **`Quantivex Mixed (25% budget)`** | **`203.1 KB`** | **`80.5%`** | **`0.9956`** |
+
+### 2. Multi-Architecture Validation (ResNet-18 & MobileNetV2)
+
+| Architecture | Configuration | Packed Size | Reduction | Cosine Similarity | Top-1 Agreement |
+| --- | --- | --- | --- | --- | --- |
+| **ResNet-18** *(44.67 MB)* | `Uniform INT8` | `11.25 MB` | `74.80%` | `0.9989` | `1.00` |
+| **ResNet-18** *(44.67 MB)* | `Uniform INT4` | `5.69 MB` | `87.27%` | `0.3876` | `0.00` |
+| **ResNet-18** *(44.67 MB)* | **`Mixed Greedy (25%)`** | **`10.94 MB`** | **`75.52%`** | **`0.9978`** | **`1.00`** |
+| **MobileNetV2** *(13.60 MB)* | `Uniform INT8` | `3.68 MB` | `72.98%` | `0.9965` | `1.00` |
+| **MobileNetV2** *(13.60 MB)* | `Uniform INT4` | `2.02 MB` | `85.15%` | `0.0336` | `0.00` |
+| **MobileNetV2** *(13.60 MB)* | **`Mixed Greedy (25%)`** | **`3.38 MB`** | **`75.14%`** | **`0.9905`** | **`1.00`** |
+
+---
+
+## API Guide
+
+- **Complete User Guide:** [docs/user-guide.md](docs/user-guide.md)
+- **How-To Python Examples:** [how to use/](how%20to%20use/01_basic_inspect_and_quantize.py)
+- **Generalization & Pareto Report:** [research/GENERALIZATION_REPORT.md](research/GENERALIZATION_REPORT.md)
+- **Phase 2 Validation Report:** [research/PHASE2_VALIDATION_REPORT.md](research/PHASE2_VALIDATION_REPORT.md)
+
+---
+
+## Running Tests
 
 ```bash
-# Inspect a PyTorch or GGUF model
-python -m quantivex.cli inspect path/to/model.pt
-
-# Optimize and export
-python -m quantivex.cli optimize path/to/model.pt --precisions fp16,int8,int4 --optimizer simulated_annealing --output quantivex-output
-```
-
-To use the optional **OJANVU Planck 2** backend, set `OJANVU_API_KEY` in your environment or pass `api_key="..."` in `OptimizationConfig(optimizer="planck2", api_key="...")`.
-
-</details>
-
----
-
-## Measured Validation Results (ResNet-18 &amp; MobileNetV2)
-
-<table>
-  <thead>
-    <tr>
-      <th>Architecture</th>
-      <th>Configuration</th>
-      <th>Packed Size (MB)</th>
-      <th>Reduction</th>
-      <th>Cosine Similarity</th>
-      <th>Top-1 Agreement</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td rowspan="4"><strong>ResNet-18</strong><br><em>(44.67 MB FP32)</em></td>
-      <td>Uniform FP16</td>
-      <td>22.39 MB</td>
-      <td>49.87%</td>
-      <td>1.0000</td>
-      <td>1.00</td>
-    </tr>
-    <tr>
-      <td>Uniform INT8</td>
-      <td>11.25 MB</td>
-      <td>74.80%</td>
-      <td>0.9989</td>
-      <td>1.00</td>
-    </tr>
-    <tr>
-      <td>Uniform INT4</td>
-      <td>5.69 MB</td>
-      <td>87.27%</td>
-      <td>0.3876</td>
-      <td>0.00</td>
-    </tr>
-    <tr>
-      <td><strong>Mixed Greedy (25% budget)</strong></td>
-      <td><strong>10.94 MB</strong></td>
-      <td><strong>75.52%</strong></td>
-      <td><strong>0.9978</strong></td>
-      <td><strong>1.00</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="4"><strong>MobileNetV2</strong><br><em>(13.60 MB FP32)</em></td>
-      <td>Uniform FP16</td>
-      <td>6.98 MB</td>
-      <td>48.65%</td>
-      <td>1.0000</td>
-      <td>1.00</td>
-    </tr>
-    <tr>
-      <td>Uniform INT8</td>
-      <td>3.68 MB</td>
-      <td>72.98%</td>
-      <td>0.9965</td>
-      <td>1.00</td>
-    </tr>
-    <tr>
-      <td>Uniform INT4</td>
-      <td>2.02 MB</td>
-      <td>85.15%</td>
-      <td>0.0336</td>
-      <td>0.00</td>
-    </tr>
-    <tr>
-      <td><strong>Mixed Greedy (25% budget)</strong></td>
-      <td><strong>3.38 MB</strong></td>
-      <td><strong>75.14%</strong></td>
-      <td><strong>0.9905</strong></td>
-      <td><strong>1.00</strong></td>
-    </tr>
-  </tbody>
-</table>
-
-```mermaid
-xychart-beta
-    title "ResNet-18 Pareto Frontier: Cosine Similarity vs. Budget (%)"
-    x-axis ["20%", "25%", "30%", "40%", "50%"]
-    y-axis "Cosine Similarity" 0.98 --> 1.005
-    line [0.9913, 0.9978, 0.9999, 1.0000, 1.0000]
+pytest tests/ -v
 ```
 
 ---
 
-## Documentation &amp; Guides
+## Credits
 
-- [Complete User Guide](docs/user-guide.md)
-- [How-To Python Examples](how%20to%20use/01_basic_inspect_and_quantize.py)
-- [System Architecture](docs/architecture.md)
-- [Optimization Formulation](docs/optimization-formulation.md)
-- [Generalization &amp; Pareto Report](research/GENERALIZATION_REPORT.md)
-- [Phase 2 Validation Report](research/PHASE2_VALIDATION_REPORT.md)
+**Quantivex** is developed independently by **Pinnasi Siva Kumar** with the support of **Ojanvu Quantum Labs** ([ojanvu.com](https://ojanvu.com/) · [cloud.ojanvu.com](https://cloud.ojanvu.com/)), creators of the Planck 2 336-qubit room-temperature optical quantum computer with all-to-all connectivity.
 
 ## License
 
-Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE).
+Apache-2.0 — see [LICENSE](LICENSE).
