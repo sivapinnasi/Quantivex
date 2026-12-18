@@ -1,4 +1,4 @@
-"""Extensible quantization adapter registry (GPTQ, AWQ, SmoothQuant, ONNX, SNN)."""
+"""Extensible quantization adapter registry (torchao, bitsandbytes, GPTQ, AWQ, ONNX Runtime)."""
 
 from typing import Callable, Dict, List
 
@@ -6,7 +6,28 @@ from quantivex.exceptions import UnsupportedModelError
 
 AdapterFn = Callable[..., object]
 
-_ADAPTER_REGISTRY: Dict[str, AdapterFn] = {}
+
+def _make_optional_adapter(pkg_name: str, install_hint: str) -> AdapterFn:
+    def _adapter(*args: object, **kwargs: object) -> object:
+        try:
+            mod = __import__(pkg_name)
+            return mod
+        except ImportError as exc:
+            raise UnsupportedModelError(
+                f"Optional backend '{pkg_name}' is not installed. "
+                f"Install it with `{install_hint}`."
+            ) from exc
+
+    return _adapter
+
+
+_ADAPTER_REGISTRY: Dict[str, AdapterFn] = {
+    "torchao": _make_optional_adapter("torchao", "pip install torchao"),
+    "bitsandbytes": _make_optional_adapter("bitsandbytes", "pip install bitsandbytes"),
+    "autogptq": _make_optional_adapter("auto_gptq", "pip install auto-gptq"),
+    "autoawq": _make_optional_adapter("awq", "pip install autoawq"),
+    "onnxruntime": _make_optional_adapter("onnxruntime", "pip install onnxruntime"),
+}
 
 
 def register_adapter(name: str, fn: AdapterFn) -> None:

@@ -24,6 +24,10 @@ def test_packed_export_is_smaller(tmp_path) -> None:
 
 
 def test_adapter_registry_and_onnx_detection(tmp_path) -> None:
+    adapters = list_adapters()
+    for builtin in ("torchao", "bitsandbytes", "autogptq", "autoawq", "onnxruntime"):
+        assert builtin in adapters
+
     register_adapter("dummy_gptq", lambda model: model)
     assert "dummy_gptq" in list_adapters()
     assert callable(get_adapter("dummy_gptq"))
