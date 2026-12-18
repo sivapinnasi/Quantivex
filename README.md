@@ -98,6 +98,14 @@ result.export("quantivex-output")
 | `PyTorch Dynamic INT8` | `266.5 KB` | `74.4%` | `0.9996` |
 | **`Quantivex Mixed (25% budget)`** | **`203.1 KB`** | **`80.5%`** | **`0.9956`** |
 
+```mermaid
+xychart-beta
+    title "Disk Size Comparison (KB) - Lower is Better"
+    x-axis ["FP32 Baseline", "PyTorch Dynamic INT8", "Quantivex Mixed (25%)"]
+    y-axis "Size (KB)" 0 --> 1100
+    bar [1039.6, 266.5, 203.1]
+```
+
 ### 2. Multi-Architecture Validation (ResNet-18 & MobileNetV2)
 
 | Architecture | Configuration | Packed Size | Reduction | Cosine Similarity | Top-1 Agreement |
